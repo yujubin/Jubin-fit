@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>주빈 핏 (Jubin Fit) Final</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: -apple-system, sans-serif; padding: 20px; color: #1e293b; }
+        .card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .day { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 600; cursor: pointer; font-size: 14px; }
+        .today { background: #f1f5f9; border: 2px solid #3b82f6; }
+        .done { background: #3b82f6 !important; color: white !important; }
+    </style>
+</head>
+<body>
+    <div class="max-w-md mx-auto">
+        <h1 class="text-2xl font-black mb-6 text-blue-600 text-center text-3xl">🏃‍♀️ JUBIN FIT</h1>
+        
+        <div class="card">
+            <h2 class="text-lg font-bold mb-4 text-center">2026년 3월 운동 달력</h2>
+            <div id="calendarGrid" class="grid grid-cols-7 gap-2 text-center text-sm"></div>
+        </div>
+
+        <div class="card">
+            <h3 class="font-bold mb-4 text-slate-700">✅ 오늘의 루틴</h3>
+            <div class="space-y-3" id="todoList">
+                <label class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                    <input type="checkbox" class="w-5 h-5 accent-blue-600" onchange="saveAll()">
+                    <span class="font-medium text-slate-600 text-lg">스쿼트 30회 🏋️‍♀️</span>
+                </label>
+                <label class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                    <input type="checkbox" class="w-5 h-5 accent-blue-600" onchange="saveAll()">
+                    <span class="font-medium text-slate-600 text-lg">플랭크 1분 ⏱️</span>
+                </label>
+                <label class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                    <input type="checkbox" class="w-5 h-5 accent-blue-600" onchange="saveAll()">
+                    <span class="font-medium text-slate-600 text-lg">스트레칭 5분 🧘‍♀️</span>
+                </label>
+            </div>
+            <button onclick="markDayDone()" class="w-full mt-6 bg-blue-600 text-white py-4 rounded-xl font-bold text-xl active:scale-95 transition-transform shadow-lg">
+                운동 완료! 도장 쾅! 🔨
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const today = new Date();
+        const monthKey = `2026-3`;
+        const todayKey = `${monthKey}-${today.getDate()}`;
+        
+        let doneDays = JSON.parse(localStorage.getItem('jubinDoneDays')) || [];
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            const daysInMonth = 31; 
+            for(let i = 1; i <= daysInMonth; i++) {
+                const dayDiv = document.createElement('div');
+                const dateKey = `${monthKey}-${i}`;
+                dayDiv.className = 'day';
+                dayDiv.innerText = i;
+                if(i === today.getDate()) dayDiv.classList.add('today');
+                if(doneDays.includes(dateKey)) dayDiv.classList.add('done');
+                grid.appendChild(dayDiv);
+            }
+        }
+
+        function saveAll() {
+            const checks = Array.from(document.querySelectorAll('input[type="checkbox"]')).map(c => c.checked);
+            localStorage.setItem('jubinTodoState', JSON.stringify(checks));
+        }
+
+        function loadAll() {
+            const savedTodo = JSON.parse(localStorage.getItem('jubinTodoState'));
+            if(savedTodo) {
+                const checks = document.querySelectorAll('input[type="checkbox"]');
+                checks.forEach((c, i) => c.checked = savedTodo[i]);
+            }
+        }
+
+        function markDayDone() {
+            if(!doneDays.includes(todayKey)) {
+                doneDays.push(todayKey);
+                localStorage.setItem('jubinDoneDays', JSON.stringify(doneDays));
+                renderCalendar();
+                alert("주빈아!! 오늘도 진짜 멋지게 해냈다! 💙👏");
+            } else {
+                alert("오늘 도장은 이미 찍었어! 내일 또 만나! 😉");
+            }
+        }
+
+        window.onload = () => {
+            renderCalendar();
+            loadAll();
+        };
+    </script>
+</body>
+</html>
